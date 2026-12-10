@@ -1,0 +1,8 @@
+# ibus_rime.yaml：候選字視窗的外觀
+config_version: "2026.12.09"
+
+style:
+  horizontal: true             # 候選字橫排（false 為直排）
+  inline_preedit: true         # 打到一半的字直接顯示在游標處
+  preedit_style: composition   # 打字時顯示注音（改成 preview 則顯示目前選到的字）
+  cursor_type: select          # 目前選到的部分以反白標示

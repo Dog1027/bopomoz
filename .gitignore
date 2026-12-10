@@ -1,0 +1,16 @@
+# 部署時產生的檔案
+build/
+
+# 你選過的字詞紀錄，打字時一直在變，不放進 git
+# 要備份請用 Rime 的「同步」功能
+*.userdb/
+sync/
+
+# Rime 自動產生，記錄這台電腦的資訊
+installation.yaml
+user.yaml
+
+# 字詞檔各自準備：放進 dicts/，再照 bopomoz.dict.yaml.example 建立 bopomoz.dict.yaml
+dicts/*
+!dicts/.gitkeep
+bopomoz.dict.yaml

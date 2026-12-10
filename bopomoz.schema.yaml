@@ -1,0 +1,136 @@
+# bopomoz：大千排列的注音輸入法
+# 用法接近 Windows 的注音：
+#   - 注音槽（lua/zhuyin_slot.lua）：每個字分成聲母、介音、韻母、聲調四格；同一格再按會直接換掉；按的順序不用管，會自動排好；不存在的讀音打不進去
+#   - 要按聲調才會出字（一聲按空白），不能只打聲母來找詞
+#   - 候選字橫排：←→ 選字、↑↓ 換頁、空白送出
+# 字詞來源在 bopomoz.dict.yaml；注音槽用來檢查讀音的清單，由 tools/gen_zhuyin_valid.sh 從字詞來源整理出來
+
+schema:
+  schema_id: bopomoz
+  name: ㄅㄆㄇㄈ
+  version: "2026.12.09"
+  description: |
+    大千式鍵盤注音輸入。
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [中文, 英文]
+
+engine:
+  processors:
+    - ascii_composer
+    - key_binder
+    - lua_processor@*zhuyin_slot   # 注音槽，不想用就在這行前面加 #
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - script_translator
+  filters:
+    - uniquifier
+
+# 大千排列：聲母 1qaz2wsxedcrfv5tgbyhn、介音 ujm、韻母 8ik,9ol.0p;/-、聲調 空白6347
+speller:
+  alphabet: "1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/-3467 "
+  initials: "1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/-"
+  finals: " 6347"
+  delimiter: "\\"
+  use_space: true
+  algebra:   # 把字詞檔裡的拼音換成大千的按鍵
+    - xform/[)(]//
+    - xform/iu/iU/
+    - xform/ui/uI/
+    - xform/ong/ung/
+    - xform/yi?/i/
+    - xform/wu?/u/
+    - xform/iu/v/
+    - xform/([jqx])u/$1v/
+    - xform/([iuv])n/$1en/
+    - xform/zhi?/Z/
+    - xform/chi?/C/
+    - xform/shi?/S/
+    - xform/([zcsr])i/$1/
+    - xform/ai/A/
+    - xform/ei/I/
+    - xform/ao/O/
+    - xform/ou/U/
+    - xform/ang/K/
+    - xform/eng/G/
+    - xform/an/M/
+    - xform/en/N/
+    - xform/er/R/
+    - xform/eh/E/
+    - xform/([iv])e/$1E/
+    - 'xlit|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR12345|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347|'
+
+translator:
+  dictionary: bopomoz
+  preedit_format:   # 打字時把按鍵字母顯示成注音
+    - "xlit|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙|"
+    - 'xform/\\/ /'
+  enable_completion: true   # 注音還沒打完就先列出候選字，打字時才會顯示注音而不是英文字母
+  enable_user_dict: true    # 記住你選過的字詞（存在 bopomoz.userdb）
+
+menu:
+  page_size: 8
+  alternative_select_labels: [⒈, ⒉, ⒊, ⒋, ⒌, ⒍, ⒎, ⒏]
+
+# 標點：注音用不到的按鍵直接打出中文標點；按 \ 會列出常用符號，按 ` 會列出注音符號
+punctuator:
+  half_shape:
+    "<" :  { commit: "，" }
+    ">" :  { commit: "。" }
+    "?" :  { commit: "？" }
+    ":" :  { commit: "：" }
+    "'" :  { commit: "、" }
+    "\"" : { commit: "；" }
+    "\\" : [ "，", "。", "、", "；", "：", "？", "！", "…", "—", "～", "·", "「", "」", "『", "』", "（", "）", "【", "】", "《", "》", "〈", "〉", "〔", "〕", "［", "］", "｛", "｝", "“", "”", "‘", "’", "＼", "／", "｜", "＠", "＃", "＄", "％", "＆", "＊", "＿", "＋", "－", "＝", "＜", "＞", "＾", "※", "○", "●", "◎", "△", "▲", "□", "■", "☆", "★", "←", "→", "↑", "↓", "×", "÷", "±", "°", "℃" ]
+    "`" :  [ "ㄅ", "ㄆ", "ㄇ", "ㄈ", "ㄉ", "ㄊ", "ㄋ", "ㄌ", "ㄍ", "ㄎ", "ㄏ", "ㄐ", "ㄑ", "ㄒ", "ㄓ", "ㄔ", "ㄕ", "ㄖ", "ㄗ", "ㄘ", "ㄙ", "ㄧ", "ㄨ", "ㄩ", "ㄚ", "ㄛ", "ㄜ", "ㄝ", "ㄞ", "ㄟ", "ㄠ", "ㄡ", "ㄢ", "ㄣ", "ㄤ", "ㄥ", "ㄦ", "ˊ", "ˇ", "ˋ", "˙" ]
+    "~" :  { commit: "～" }
+    "!" :  { commit: "！" }
+    "(" :  { commit: "（" }
+    ")" :  { commit: "）" }
+    "[" :  { commit: "「" }
+    "]" :  { commit: "」" }
+    "{" :  { commit: "〔" }
+    "}" :  { commit: "〕" }
+
+key_binder:
+  bindings:
+    # 有候選字時：←→ 選字、↑↓ 換頁
+    - { when: has_menu, accept: Left, send: Left }
+    - { when: has_menu, accept: Right, send: Right }
+    - { when: has_menu, accept: Up, send: Up }
+    - { when: has_menu, accept: Down, send: Down }
+    - { when: paging, accept: space, send: Return }   # 換頁後按空白直接送出
+    # 打字中移動游標
+    - { when: composing, accept: Up, send: KP_Left }          # 左移一個注音
+    - { when: composing, accept: Shift+Left, send: KP_Left }  # 左移一個注音
+    - { when: composing, accept: Right, send: Shift+Right }   # 右移一個字
+    - { when: composing, accept: Shift+Right, send: Right }   # 右移一個注音
+    # 刪除：BackSpace 刪整個字，Shift+BackSpace 刪一個注音
+    - { when: has_menu, accept: BackSpace, send: Control+BackSpace }
+    - { when: has_menu, accept: Shift+BackSpace, send: BackSpace }
+    # 聲調鍵 ˇˋˊ˙（3 4 6 7）：沒在打字時按了不會打出數字，打字中才當聲調
+    - { when: always, accept: "3", send: Escape }
+    - { when: composing, accept: "3", send: "3" }
+    - { when: always, accept: "4", send: Escape }
+    - { when: composing, accept: "4", send: "4" }
+    - { when: always, accept: "6", send: Escape }
+    - { when: composing, accept: "6", send: "6" }
+    - { when: always, accept: "7", send: Escape }
+    - { when: composing, accept: "7", send: "7" }
+
+editor:
+  bindings:
+    Return: confirm
+    KP_Enter: confirm

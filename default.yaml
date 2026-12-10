@@ -1,0 +1,28 @@
+# default.yaml：Rime 的共用設定
+# 系統沒有 Rime 內建的設定檔（/usr/share/rime-data）時，共用設定全部寫在這裡，不能刪。
+# 輸入法本身的設定（按鍵、標點、候選字）在 bopomoz.schema.yaml。
+config_version: "2026.12.09"
+
+schema_list:
+  - schema: bopomoz
+
+# 切換輸入法的選單（F4 或 Ctrl+Shift+`）
+switcher:
+  caption: "〔方案選單〕"
+  hotkeys:
+    - Control+Shift+grave
+    - F4
+  fold_options: true
+  abbreviate_options: true
+  option_list_separator: "／"
+
+menu:
+  page_size: 8   # 切換選單一頁幾個；打字時的候選字另外設在 bopomoz.schema.yaml
+
+# 中英切換
+ascii_composer:
+  good_old_caps_lock: true   # Caps Lock 只切換大小寫
+  switch_key:
+    Shift_L: commit_code     # 按左或右 Shift 切換中英；打到一半的注音會以英文字母送出
+    Shift_R: commit_code
+    Caps_Lock: noop

@@ -1,0 +1,19 @@
+# bopomoz 字詞來源（範本）
+#
+# 使用方式：
+#   1. 把字詞檔（*.dict.yaml）和字詞頻率檔（*.txt）放進 dicts/，檔名不用改
+#   2. 把這個檔案複製成 bopomoz.dict.yaml，再把下面的 vocabulary、import_tables 改成你放的檔名
+#      （寫成 dicts/檔名，不用加 .dict.yaml 或 .txt）
+#   3. 執行 tools/gen_zhuyin_valid.sh，再重新部署
+#
+# 字詞檔的讀音要用拼音加聲調數字，例如「你	ni3」，輕聲寫 5。
+# bopomoz.dict.yaml 和 dicts/ 不放進 git，每個人依自己的字詞檔設定。
+---
+name: bopomoz
+version: "1"
+sort: by_weight
+vocabulary: dicts/詞頻表
+import_tables:
+  - dicts/字詞庫
+...
+# 自己的詞可以寫在這裡，一行一個：詞<Tab>拼音（每個字的拼音用空格隔開）
